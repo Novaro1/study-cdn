@@ -34,13 +34,19 @@ const GAMES_MIME = { html:"text/html",htm:"text/html",js:"application/javascript
   svg:"image/svg+xml",webp:"image/webp",ico:"image/x-icon",wasm:"application/wasm",mp3:"audio/mpeg",
   ogg:"audio/ogg",wav:"audio/wav",woff:"font/woff",woff2:"font/woff2",ttf:"font/ttf",otf:"font/otf",
   swf:"application/x-shockwave-flash",txt:"text/plain" };
-function gameFetch(src, pathForExt, forceType) {
+const GAME_FIX_CSS = "<style>html,body{margin:0!important;padding:0!important;width:100%!important;height:100%!important;overflow:hidden!important}canvas{display:block}</style>";
+function gameFetch(src, pathForExt, forceType, injectFix) {
   return (async () => {
     try {
       const r = await fetch(src, { cache: "force-cache" });
-      const body = await r.arrayBuffer();
       const ext = (pathForExt.split("?")[0].split(".").pop() || "").toLowerCase();
       const ct = forceType || GAMES_MIME[ext] || r.headers.get("content-type") || "application/octet-stream";
+      if (injectFix && /text\/html/i.test(ct)) {
+        let html = await r.text();
+        html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + GAME_FIX_CSS) : GAME_FIX_CSS + html;
+        return new Response(html, { status: r.status, headers: { "content-type": ct } });
+      }
+      const body = await r.arrayBuffer();
       return new Response(body, { status: r.status, headers: { "content-type": ct } });
     } catch (err) { return new Response("game-fetch-fail: " + err.message, { status: 502 }); }
   })();
@@ -54,7 +60,7 @@ self.addEventListener("fetch", (event) => {
     event.stopImmediatePropagation();
     let path = p.slice(G_PREFIX.length);
     if (path === "" || path.endsWith("/")) path += "index.html";
-    event.respondWith(gameFetch(SERAPH_SRC + "/" + path, path));
+    event.respondWith(gameFetch(SERAPH_SRC + "/" + path, path, undefined, true));
   } else if (p.startsWith(GM_PREFIX)) {
     event.stopImmediatePropagation();
     const file = p.slice(GM_PREFIX.length).replace(/[^\w.-]/g, "");   // our own trusted filename, sanitized
