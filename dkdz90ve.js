@@ -252,7 +252,7 @@
     const __b = (window.HALCYON_BACKEND || "").replace(/\/+$/, "");
     const __u = __b ? new URL(__b) : location;
     const proto = __u.protocol === "https:" ? "wss:" : "ws:";
-    return `${proto}//${__u.host}/pvixywnz/`;
+    return `${proto}//${__u.host}/jajfkukl/`;
   }
 
   let controllerPromise = null;
