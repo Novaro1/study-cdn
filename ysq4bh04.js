@@ -12,8 +12,8 @@
   function wsBase() { return B.replace(/^http/, "ws"); }
   function setWisp(token) {
     // Token as a path segment (not ?t=) so the wisp URL ends with "/", which the
-    // nhyqqao transport requires; the backend reads it from /pvixywnz/<token>/.
-    try { localStorage.setItem("halcyon:wisp", wsBase() + "/pvixywnz/" + token + "/"); } catch (e) {}
+    // nhyqqao transport requires; the backend reads it from /jajfkukl/<token>/.
+    try { localStorage.setItem("halcyon:wisp", wsBase() + "/jajfkukl/" + token + "/"); } catch (e) {}
   }
   function storeSession(token) {
     try { localStorage.setItem("halcyon:session", JSON.stringify({ t: token, exp: Number(token.split(".")[0]) || 0 })); } catch (e) {}
